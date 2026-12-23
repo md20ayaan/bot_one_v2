@@ -10,6 +10,7 @@ install(
 
 install(PROGRAMS
   scripts/safety_monitor_node.py
+  scripts/safety_tuner_gui.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

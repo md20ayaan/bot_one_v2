@@ -8,6 +8,7 @@ from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
+from rcl_interfaces.msg import SetParametersResult
 
 
 class SafetyState(Enum):
@@ -61,7 +62,36 @@ class SafetyMonitorNode(Node):
         self.state_pub = self.create_publisher(String, '/safety/state', 10)
 
         self.timer = self.create_timer(1.0 / rate_hz, self.step)
+        self.add_on_set_parameters_callback(self.on_params_changed)
         self.get_logger().info('safety_monitor_node started (state=BOOT)')
+
+
+    def on_params_changed(self, params):
+        for p in params:
+            if p.name == 't_delay':
+                self.t_delay = float(p.value)
+            elif p.name == 'a_brake':
+                if float(p.value) <= 0.0:
+                    return SetParametersResult(successful=False, reason='a_brake must be > 0')
+                self.a_brake = float(p.value)
+            elif p.name == 'safety_margin':
+                self.safety_margin = float(p.value)
+            elif p.name == 'warning_margin':
+                self.warning_margin = float(p.value)
+            elif p.name == 'max_speed':
+                self.max_speed = float(p.value)
+            elif p.name == 'warning_speed':
+                self.warning_speed = float(p.value)
+            elif p.name == 'scan_timeout':
+                self.scan_timeout = float(p.value)
+            elif p.name == 'front_half_angle_deg':
+                self.front_half_angle_rad = math.radians(float(p.value))
+            elif p.name == 'control_rate_hz':
+                rate = max(1.0, float(p.value))
+                self.timer.cancel()
+                self.timer = self.create_timer(1.0 / rate, self.step)
+        self.get_logger().info('Updated safety parameters live')
+        return SetParametersResult(successful=True)
 
     def scan_cb(self, msg: LaserScan):
         min_d = float('inf')
