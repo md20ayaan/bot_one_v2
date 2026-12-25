@@ -42,7 +42,7 @@
 
   <!-- Gazebo Jetty rgbd_camera clipped to D2C aligned FOV (64.4 deg H = 1.124 rad) -->
   <gazebo reference="camera_link">
-    <sensor name="ydlidar_hp60c" type="rgbd_camera">
+    <sensor name="ydlidar_hp60c" type="camera">
       <pose>0 0 0 0 0 0</pose>
       <topic>/camera</topic>
       <gz_frame_id>camera_link_optical</gz_frame_id>
